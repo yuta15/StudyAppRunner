@@ -1,22 +1,19 @@
 from collections.abc import Callable
-from datetime import datetime
 from unittest.mock import MagicMock
 from uuid import UUID
 
 import pytest
 from docker.errors import APIError, NotFound
 
-from src.app.domain.models.runtime import Runtime, RuntimeResourceId, RuntimeStatus
+from src.app.domain.models.runtime import ResourceId, Runtime
 from src.app.exceptions import RuntimeResourceError
-from src.app.infra.runtime.docker_runtime_adapter import DockerRuntimeAdapter
+from src.app.infra.runtime.docker_runtime_environment_adapter import DockerRuntimeAdapter
 from src.tests.unit.infra.parameters import (
     DEFAULT_DOCKER_COMMAND,
     DEFAULT_DOCKER_IMAGE,
     DEFAULT_DOCKER_WORKING_DIR,
-    DEFAULT_RUNTIME_CREATED_AT,
     DEFAULT_RUNTIME_ID,
     DEFAULT_RUNTIME_RESOURCE_ID,
-    DEFAULT_RUNTIME_TTL,
 )
 
 
@@ -25,16 +22,10 @@ def runtime_factory() -> Callable[..., Runtime]:
     def _factory(
         *,
         runtime_id: UUID = DEFAULT_RUNTIME_ID,
-        runtime_status: RuntimeStatus = RuntimeStatus.CREATING,
-        created_at: datetime = DEFAULT_RUNTIME_CREATED_AT,
-        expires_at: datetime | None = None,
-        runtime_resource_id: RuntimeResourceId | None = None,
+        runtime_resource_id: ResourceId | None = None,
     ) -> Runtime:
         return Runtime(
             runtime_id=runtime_id,
-            runtime_status=runtime_status,
-            created_at=created_at,
-            expires_at=expires_at or created_at + DEFAULT_RUNTIME_TTL,
             runtime_resource_id=runtime_resource_id,
         )
 
@@ -52,8 +43,8 @@ def runtime_resource_id_value() -> str:
 
 
 @pytest.fixture
-def runtime_resource_id(runtime_resource_id_value: str) -> RuntimeResourceId:
-    return RuntimeResourceId(runtime_resource_id_value)
+def runtime_resource_id(runtime_resource_id_value: str) -> ResourceId:
+    return ResourceId(runtime_resource_id_value)
 
 
 @pytest.fixture

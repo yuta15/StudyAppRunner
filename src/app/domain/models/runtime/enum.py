@@ -1,7 +1,7 @@
 from enum import Enum
 
 
-class RuntimeStatus(Enum):
+class EnvironmentStatus(Enum):
     CREATING="CREATING"
     RUNNING = "RUNNING"
     STOPPING="STOPPING"

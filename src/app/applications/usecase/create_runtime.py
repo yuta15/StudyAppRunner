@@ -31,10 +31,8 @@ class CreateRuntime:
     def _create_runtime_resource(self, runtime: Runtime) -> None:
         runtime_resource_id = self._dependencies.runtime_adapter.create_runtime(runtime=runtime)
         runtime.set_runtime_resource_id(runtime_resource_id=runtime_resource_id)
-        runtime.to_running()
 
     def _fail_runtime_creation(self, runtime: Runtime, session: Session) -> None:
-        runtime.to_failed()
         session.to_inactive()
         self._save_runtime_and_session(runtime=runtime, session=session)
 

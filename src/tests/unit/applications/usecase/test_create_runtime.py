@@ -5,15 +5,14 @@ import pytest
 from src.app.applications.ports import RuntimePort
 from src.app.applications.usecase.create_runtime import CreateRuntime
 from src.app.applications.usecase.dependencies import CreateRuntimeDependencies
-from src.app.domain.models import Runtime, Session
-from src.app.domain.models.runtime import RuntimeResourceId, RuntimeStatus
+from src.app.domain.models import ResourceId, Runtime, Session
 from src.app.domain.models.session import SessionStatus
 from src.app.domain.repositories import RuntimeRepository, SessionRepository
 
 
 def test_exec_failure_remove_runtime_resource_when_runtime_save_fails_after_resource_creation(
     db_session_stub: object,
-    runtime_resource_id: RuntimeResourceId,
+    runtime_resource_id: ResourceId,
 ) -> None:
     """Runtime リソース作成後の Runtime 保存に失敗した場合に作成済みリソースを削除することを確認する。"""
     save_error = RuntimeError("failed to save runtime")
@@ -21,12 +20,12 @@ def test_exec_failure_remove_runtime_resource_when_runtime_save_fails_after_reso
     session_repository = MagicMock(spec=SessionRepository)
     runtime_adapter = MagicMock(spec=RuntimePort)
     runtime_adapter.create_runtime.return_value = runtime_resource_id
-    saved_runtime_statuses: list[RuntimeStatus] = []
+    saved_runtime_resource_ids: list[ResourceId | None] = []
     saved_session_statuses: list[SessionStatus] = []
 
     def save_runtime(runtime: Runtime) -> None:
-        saved_runtime_statuses.append(runtime.runtime_status)
-        if runtime.runtime_status == RuntimeStatus.RUNNING:
+        saved_runtime_resource_ids.append(runtime.runtime_resource_id)
+        if len(saved_runtime_resource_ids) == 2:
             raise save_error
 
     def save_session(session: Session) -> None:
@@ -47,5 +46,5 @@ def test_exec_failure_remove_runtime_resource_when_runtime_save_fails_after_reso
         usecase.exec()
 
     runtime_adapter.remove_runtime.assert_called_once_with(runtime_resource_id=runtime_resource_id)
-    assert saved_runtime_statuses == [RuntimeStatus.CREATING, RuntimeStatus.RUNNING, RuntimeStatus.FAILED]
+    assert saved_runtime_resource_ids == [None, runtime_resource_id, runtime_resource_id]
     assert saved_session_statuses == [SessionStatus.ACTIVE, SessionStatus.INACTIVE]
