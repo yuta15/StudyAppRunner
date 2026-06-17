@@ -6,6 +6,12 @@ def validate_value_type(value: Any, type: type[object] | tuple[type[object], ...
         raise TypeError(f"value: {value} is invalid type. please set type: {type}")
 
 
+def validate_optional_value_type(value: Any, type: type[object] | tuple[type[object], ...]) -> None:
+    if value is None:
+        return
+    validate_value_type(value=value, type=type)
+
+
 def validate_str_value_length(value: str, min: int, max: int) -> None:
     validate_value_type(value=value, type=str)
     if min > len(value) or max < len(value):

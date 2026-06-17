@@ -3,11 +3,6 @@ from uuid import UUID
 
 from src.app.domain.models.validater import validate_str_value_length, validate_value_type
 
-IMAGE_NAME_MIN_LENGTH = 1
-IMAGE_NAME_MAX_LENGTH = 255
-IMAGE_VERSION_MIN_LENGTH = 1
-IMAGE_VERSION_MAX_LENGTH = 128
-
 
 @dataclass(frozen=True)
 class ImageDefinition:
@@ -18,16 +13,21 @@ class ImageDefinition:
     args: tuple[str, ...]
 
     def __post_init__(self) -> None:
+        image_name_min_length = 1
+        image_name_max_length = 255
+        image_version_min_length = 1
+        image_version_max_length = 128
+
         validate_value_type(value=self.image_definition_id, type=UUID)
         validate_str_value_length(
             value=self.image_name,
-            min=IMAGE_NAME_MIN_LENGTH,
-            max=IMAGE_NAME_MAX_LENGTH,
+            min=image_name_min_length,
+            max=image_name_max_length,
         )
         validate_str_value_length(
             value=self.image_version,
-            min=IMAGE_VERSION_MIN_LENGTH,
-            max=IMAGE_VERSION_MAX_LENGTH,
+            min=image_version_min_length,
+            max=image_version_max_length,
         )
         self._validate_str_tuple(value=self.command)
         self._validate_str_tuple(value=self.args)

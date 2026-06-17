@@ -7,15 +7,6 @@ from src.app.domain.models.validater import (
     validate_value_type,
 )
 
-ACCESS_NAME_MIN_LENGTH = 1
-ACCESS_NAME_MAX_LENGTH = 64
-SHELL_COMMAND_MIN_LENGTH = 1
-SHELL_COMMAND_MAX_LENGTH = 255
-HTTP_LISTEN_PORT_MIN = 1
-HTTP_LISTEN_PORT_MAX = 65535
-HTTP_PATH_MIN_LENGTH = 1
-HTTP_PATH_MAX_LENGTH = 2048
-
 
 @dataclass(frozen=True)
 class AccessDefinition:
@@ -23,11 +14,14 @@ class AccessDefinition:
     access_name: str
 
     def __post_init__(self) -> None:
+        access_name_min_length = 1
+        access_name_max_length = 64
+
         validate_value_type(value=self.access_definition_id, type=UUID)
         validate_str_value_length(
             value=self.access_name,
-            min=ACCESS_NAME_MIN_LENGTH,
-            max=ACCESS_NAME_MAX_LENGTH,
+            min=access_name_min_length,
+            max=access_name_max_length,
         )
 
 
@@ -41,14 +35,17 @@ class TTYAccessDefinition(AccessDefinition):
 
     @staticmethod
     def _validate_shell(value: object) -> None:
+        shell_command_min_length = 1
+        shell_command_max_length = 255
+
         validate_value_type(value=value, type=tuple)
         if not value:
             raise ValueError("shell must not be empty")
         for item in value:
             validate_str_value_length(
                 value=item,
-                min=SHELL_COMMAND_MIN_LENGTH,
-                max=SHELL_COMMAND_MAX_LENGTH,
+                min=shell_command_min_length,
+                max=shell_command_max_length,
             )
 
 
@@ -58,16 +55,21 @@ class HTTPAccessDefinition(AccessDefinition):
     path: str = "/"
 
     def __post_init__(self) -> None:
+        http_listen_port_min = 1
+        http_listen_port_max = 65535
+        http_path_min_length = 1
+        http_path_max_length = 2048
+
         super().__post_init__()
         validate_int_value_range(
             value=self.listen_port,
-            min=HTTP_LISTEN_PORT_MIN,
-            max=HTTP_LISTEN_PORT_MAX,
+            min=http_listen_port_min,
+            max=http_listen_port_max,
         )
         validate_str_value_length(
             value=self.path,
-            min=HTTP_PATH_MIN_LENGTH,
-            max=HTTP_PATH_MAX_LENGTH,
+            min=http_path_min_length,
+            max=http_path_max_length,
         )
         if not self.path.startswith("/"):
             raise ValueError("path must start with /")
