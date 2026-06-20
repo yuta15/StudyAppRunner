@@ -1,13 +1,14 @@
-from uuid import UUID
 from dataclasses import dataclass
+from uuid import UUID
 
 
-@dataclass
-class CreateRuntimeResponse:
-    session_id:UUID
-    runtime_id:UUID
+@dataclass(frozen=True)
+class StartRuntimeResult:
+    runtime_environment_id: UUID
+    session_id: UUID
 
 
-@dataclass
-class RemoveRuntimeResponse:
-    runtime_id:UUID
+@dataclass(frozen=True)
+class StopRuntimeResult:
+    runtime_environment_id: UUID
+    session_id: UUID

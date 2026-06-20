@@ -12,7 +12,7 @@ from src.app.domain.models.validater import validate_optional_value_type, valida
 @dataclass
 class RuntimeEnvironment:
     runtime_environment_id: UUID
-    runtime_environment_definition_id: UUID
+    runtime_environment_definition: RuntimeEnvironmentDefinition
     runtimes: tuple[Runtime, ...]
     runtime_environment_status: RuntimeEnvironmentStatus = RuntimeEnvironmentStatus.CREATING
     created_at: datetime = field(default_factory=lambda: datetime.now(tz=timezone.utc))
@@ -23,7 +23,7 @@ class RuntimeEnvironment:
     def new(cls, runtime_environment_definition: RuntimeEnvironmentDefinition) -> Self:
         return cls(
             runtime_environment_id=uuid4(),
-            runtime_environment_definition_id=runtime_environment_definition.environment_definition_id,
+            runtime_environment_definition=runtime_environment_definition,
             runtimes=tuple(
                 Runtime.new(runtime_definition_id=runtime_definition.runtime_definition_id)
                 for runtime_definition in runtime_environment_definition.runtime_definitions
@@ -34,7 +34,7 @@ class RuntimeEnvironment:
 
     def __post_init__(self) -> None:
         validate_value_type(value=self.runtime_environment_id, type=UUID)
-        validate_value_type(value=self.runtime_environment_definition_id, type=UUID)
+        validate_value_type(value=self.runtime_environment_definition, type=RuntimeEnvironmentDefinition)
         validate_value_type(value=self.runtimes, type=tuple)
         validate_value_type(value=self.runtime_environment_status, type=RuntimeEnvironmentStatus)
         validate_value_type(value=self.created_at, type=datetime)
