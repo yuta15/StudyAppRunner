@@ -5,8 +5,8 @@ import pytest
 from docker.client import DockerClient
 from docker.errors import NotFound
 
-from src.app.domain.models.runtime import Runtime, RuntimeResourceId, RuntimeStatus
-from src.app.infra.runtime.docker_runtime_adapter import DockerRuntimeAdapter
+from src.app.domain.models.runtime import ResourceId, Runtime
+from src.app.infra.runtime.docker_runtime_environment_adapter import DockerRuntimeAdapter
 
 pytestmark = pytest.mark.integration
 
@@ -17,10 +17,10 @@ def test_create_and_remove_runtime_success_with_real_docker(
     runtime_factory: Callable[..., Runtime],
 ) -> None:
     """
-    実Docker daemonで Runtime 用コンテナを作成し、RuntimeResourceId で停止・削除できることを確認する。
+    実Docker daemonで Runtime 用コンテナを作成し、ResourceId で停止・削除できることを確認する。
     """
-    runtime = runtime_factory(runtime_id=uuid4(), runtime_status=RuntimeStatus.CREATING)
-    runtime_resource_id: RuntimeResourceId | None = None
+    runtime = runtime_factory(runtime_id=uuid4())
+    runtime_resource_id: ResourceId | None = None
 
     try:
         runtime_resource_id = real_docker_runtime_adapter.create_runtime(runtime)
@@ -45,7 +45,7 @@ def test_create_and_remove_runtime_success_with_real_docker(
 
 def _remove_container_if_exists(
     docker_client: DockerClient,
-    runtime_resource_id: RuntimeResourceId,
+    runtime_resource_id: ResourceId,
 ) -> None:
     try:
         container = docker_client.containers.get(runtime_resource_id.value)

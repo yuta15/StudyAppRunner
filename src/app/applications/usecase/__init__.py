@@ -1,7 +1,7 @@
-from src.app.applications.usecase.create_runtime import CreateRuntime
-from src.app.applications.usecase.remove_runtime import RemoveRuntime
+from src.app.applications.usecase.start_runtime import StartRuntime
+from src.app.applications.usecase.stop_runtime import StopRuntime
 
 __all__ = [
-    "CreateRuntime",
-    "RemoveRuntime",
+    "StartRuntime",
+    "StopRuntime",
 ]
